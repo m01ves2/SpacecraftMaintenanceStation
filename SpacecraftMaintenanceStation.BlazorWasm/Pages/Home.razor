@@ -9,44 +9,43 @@
     <h1>Week Schedule:</h1>
 
     @if (_isLoading) {
-        <p>Checking bays schedules</p>
+        <p>Checking bays schedules...</p>
     }
-    else if (_selectedBay is null) {
+    else{
         <section>
-            <h2>Select bay:</h2>
+            <label for="bay-select">Choose a bay:</label>
 
-            @* TODO: форма выбора Bay, ниспадающий список *@
-            <ul class="request-list">
+            <select @bind="_selectedBayId" @bind:after="LoadMaintenanceRequestsAsync">
                 @foreach (var bay in _bays) {
-                    <li>
-                        <a href="@($"/maintenanceRequests?bayId={bay.Id}")">@bay.Name</a>
-                    </li>
+                    <option value="@bay.Id">@bay.Name</option>
                 }
-            </ul>
-
+            </select>
         </section>
 
-        @* <header class="bay-header">
-            <p>Bay <strong>@_selectedBay.Name</strong></p>
-        </header> *@
-
-        <section>
-
-            @if (_requests.Length == 0) {
-                <p>No requests found</p>
+        @if (_selectedBayId != null) {
+            @if (_bays.FirstOrDefault(bay => bay.Id == _selectedBayId) is { } selectedBay) {
+                <header class="bay-header">
+                    <p>Bay <strong>@selectedBay.Name</strong></p>
+                </header>
             }
-            else {
-                @* TODO список заявок по BayId *@
-                <ul class="request-list">
-                    @foreach (var request in _requests) {
-                        <li>
-                            <a href="@($"/maintenanceRequests?bayId={request.BayId}")">@request.CustomerName - @request.ContactPhone - @request.LocalStartTime - @request.LocalEndTime</a>
-                        </li>
-                    }
-                </ul>
+
+            <section>
+
+                @if (_requests.Length == 0) {
+                    <p>No requests found</p>
+                }
+                else {
+                    @* TODO список заявок по BayId *@
+                    <ul class="request-list">
+                        @foreach (var request in _requests) {
+                            <li>
+                                <a href="@($"/maintenanceRequests?bayId={request.BayId}")">@request.CustomerName - @request.ContactPhone - @request.LocalStartTime - @request.LocalEndTime</a>
+                            </li>
+                        }
+                    </ul>
 
 
-                <RadzenScheduler @ref=@scheduler
+                    <RadzenScheduler @ref=@scheduler
                     AllowDateSelection="true" 
                     SlotRender=@OnSlotRender 
                     style="height: 768px;" 
@@ -56,19 +55,21 @@
                     EndProperty="@nameof(MaintenanceRequestModel.LocalEndTime)"
                     ShowHeader=@showHeader                                 
                     TextProperty="@nameof(MaintenanceRequestModel.CalendarText)"
+
                     SlotSelect=@OnSlotSelect 
                     AppointmentSelect=@OnAppointmentSelect 
                     AppointmentRender=@OnAppointmentRender 
                     DaySelect="@OnDaySelect"
                     AppointmentMove=@OnAppointmentMove 
                     AppointmentResize=@OnAppointmentResize
-                 >
-                    <RadzenWeekView StartTime="@TimeSpan.Zero"
-                                    EndTime="@TimeSpan.FromHours(24)" />
-                </RadzenScheduler>
+                    >
+                        <RadzenWeekView StartTime="@TimeSpan.Zero"
+                        EndTime="@TimeSpan.FromHours(24)" MinutesPerSlot="60" />
+                    </RadzenScheduler>
 
-            }
-        </section>
+                }
+            </section>
+        }
     }
 </main>
 
@@ -79,7 +80,7 @@
     private bool _isLoading = true;
 
     private BayModel[] _bays = [];
-    private BayModel _selectedBay;
+    private int? _selectedBayId = null;
 
     private MaintenanceRequestModel[] _requests = [];
 
@@ -90,8 +91,11 @@
 
     private async Task LoadMaintenanceRequestsAsync()
     {
+        if (_selectedBayId == null)
+            return;
+
         var timeNow = DateTime.UtcNow;
-        var url = $"api/maintenanceRequests?bayId={_bays[0].Id}" +
+        var url = $"api/maintenanceRequests?bayId={_selectedBayId}" +
                   $"&startTime={timeNow.AddDays(-6):O}&endTime={timeNow.AddDays(1):O}";
 
         _requests = await Http.GetFromJsonAsync<MaintenanceRequestModel[]>(url) ?? [];
@@ -101,7 +105,11 @@
     {
         try {
             await LoadBaysAsync();
-            await LoadMaintenanceRequestsAsync();
+
+            if (_bays.Length > 0) {
+                _selectedBayId = _bays[0].Id;
+                await LoadMaintenanceRequestsAsync();
+            }
         }
         finally {
             _isLoading = false;
@@ -123,6 +131,8 @@
 
     async Task OnSlotSelect(SchedulerSlotSelectEventArgs args)
     {
+        Console.WriteLine($"{args.Start:O} → {args.End:O}");
+
         // console.Log($"SlotSelect: Start={args.Start} End={args.End}");
 
         // if (args.View.Text != "Year") {
@@ -135,6 +145,8 @@
         //         await scheduler.Reload();
         //     }
         // }
+
+        // var newRequest = new MaintenanceRequestModel(_selectedBay.Id, );
     }
 
     async Task OnAppointmentSelect(SchedulerAppointmentSelectEventArgs<MaintenanceRequestModel> args)
