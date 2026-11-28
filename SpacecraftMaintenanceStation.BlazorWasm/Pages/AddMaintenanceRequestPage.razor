@@ -1,25 +1,49 @@
-﻿@* @using SpacecraftMaintenanceStation.BlazorWasm.Models
+﻿@using SpacecraftMaintenanceStation.BlazorWasm.Models
 @inject DialogService DialogService
 
-<RadzenTemplateForm TItem="MaintenanceRequestModel" Data="@model" Submit=@OnSubmit>
+<RadzenTemplateForm TItem="AddMaintenanceRequestModel" Data="@model" Submit=@OnSubmit>
     <RadzenStack Gap="1rem">
 
         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
-            <RadzenLabel Text="Title" Style="width: 4rem;" />
-            <RadzenTextBox @bind-Value="@model.Text" Name="Text" Style="width: 12rem;" />
-            <RadzenRequiredValidator Component="Text" Text="Title is required" />
+            <RadzenLabel Text="SpaceCraft Registration Number" Style="width: 4rem;" />
+            <RadzenTextBox @bind-Value="@model.SpaceCraftRegistrationNumber" Name="SpaceCraftRegistrationNumber" Style="width: 12rem;" />
+            @* <RadzenRequiredValidator Component="Text" Text="Title is required" /> *@
         </RadzenStack>
 
         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
-            <RadzenLabel Text="Start" Style="width: 4rem;" />
-            <RadzenDatePicker @bind-Value="@model.Start" Name="Start" ShowTime="true" Style="width: 12rem;" />
-            <RadzenRequiredValidator Component="Start" Text="Start is required" />
+            <RadzenLabel Text="Customer Name" Style="width: 4rem;" />
+            <RadzenTextBox @bind-Value="@model.CustomerName" Name="CustomerName" Style="width: 12rem;" />
+            <RadzenRequiredValidator Component="CustomerName" Text="Customer Name is required" />
         </RadzenStack>
 
         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
-            <RadzenLabel Text="End" Style="width: 4rem;" />
-            <RadzenDatePicker Name="End" @bind-Value="@model.End" ShowTime="true" Style="width: 12rem;" />
-            <RadzenRequiredValidator Component="End" Text="End is required" />
+            <RadzenLabel Text="Contact Phone" Style="width: 4rem;" />
+            <RadzenTextBox Name="ContactPhone" @bind-Value="@model.ContactPhone" Style="width: 12rem;" />
+            <RadzenRequiredValidator Component="ContactPhone" Text="Phone is required" />
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
+            <RadzenLabel Text="Start Time" Style="width: 4rem;" />
+            <RadzenDatePicker @bind-Value="@model.LocalStartTime" Name="Start" ShowTime="true" Style="width: 12rem;" />
+            <RadzenRequiredValidator Component="Start" Text="Start time is required" />
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
+            <RadzenLabel Text="End Time" Style="width: 4rem;" />
+            <RadzenDatePicker @bind-Value="@model.LocalEndTime" Name="End" ShowTime="true" Style="width: 12rem;" />
+            <RadzenRequiredValidator Component="End" Text="End time is required" />
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
+            <RadzenLabel Text="Problem Description" Style="width: 4rem;" />
+            <RadzenTextBox Name="ProblemDescription" @bind-Value="@model.ProblemDescription" Style="width: 12rem;" />
+            @* <RadzenRequiredValidator Component="ProblemDescription" Text="Problem description is required" /> *@
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
+            <RadzenLabel Text="Work Description" Style="width: 4rem;" />
+            <RadzenTextBox Name="WorkDescription" @bind-Value="@model.WorkDescription" Style="width: 12rem;" />
+            @* <RadzenRequiredValidator Component="WorkDescription" Text="Work description is required" /> *@
         </RadzenStack>
 
         <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
@@ -30,21 +54,40 @@
 </RadzenTemplateForm>
 @code {
     [Parameter]
+    public string SpaceCraftRegistrationNumber { get; set; }
+
+    [Parameter]
+    public string CustomerName { get; set; }
+
+    [Parameter]
+    public string ContactPhone { get; set; }
+
+    [Parameter]
     public DateTime Start { get; set; }
 
     [Parameter]
     public DateTime End { get; set; }
 
-    MaintenanceRequestModel model = new MaintenanceRequestModel();
+    [Parameter]
+    public string ProblemDescription { get; set; }
+
+    [Parameter]
+    public string WorkDescription { get; set; }
+
+    AddMaintenanceRequestModel model = new AddMaintenanceRequestModel();
 
     protected override void OnParametersSet()
     {
-        model.StartTime = Start;
-        model.EndTime = End;
+        model.SpaceCraftRegistrationNumber = SpaceCraftRegistrationNumber;
+        model.CustomerName = CustomerName;
+        model.LocalStartTime = Start;
+        model.LocalEndTime = End;
+        model.ProblemDescription = ProblemDescription;
+        model.WorkDescription = WorkDescription;
     }
 
-    void OnSubmit(MaintenanceRequestModel model)
+    void OnSubmit(AddMaintenanceRequestModel model)
     {
         DialogService.Close(model);
     }
-} *@
+}
