@@ -6,6 +6,7 @@ using SpacecraftMaintenanceStation.Application.Common.Models;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.Add;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.DTO;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.GetByBayId;
+using SpacecraftMaintenanceStation.Application.MaintenanceRequests.Update;
 
 namespace SpacecraftMaintenanceStation.Application
 {
@@ -18,6 +19,8 @@ namespace SpacecraftMaintenanceStation.Application
             services.AddScoped<IQueryHandler<GetByBayIdQuery, Result<IReadOnlyList<MaintenanceRequestDTO>>>, GetByBayIdQueryHandler>();
 
             services.AddScoped<ICommandHandler<AddCommand, Result>, AddCommandHandler>();
+
+            services.AddScoped<ICommandHandler<UpdateCommand, Result>, UpdateCommandHandler>();
 
             return services;
         }

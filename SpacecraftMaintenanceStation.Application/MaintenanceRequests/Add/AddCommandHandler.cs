@@ -26,10 +26,10 @@ namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.Add
             if(command.StartTime >= nowTime.AddDays(7) || command.EndTime >= nowTime.AddDays(7))
                 return Result.Failure(new Error(ErrorCode.Validation, $"Incorrect time interval. StartTime  and EndTime must be less then {nowTime.AddDays(7)}"));
 
-            var existMaintenanceRequestList = await _unitOfWork.MaintenanceRequests.GetByBayIdAsync(command.BayId, command.StartTime, command.EndTime, cancellationToken);
+            var overlappingRequests = await _unitOfWork.MaintenanceRequests.GetByBayIdAsync(command.BayId, command.StartTime, command.EndTime, cancellationToken);
             //если в базе пока не появляются заявки со статусом Cancelled, достаточно такой проверки. в будущем нужно учитывать такие отмененные заявки!
-            if (existMaintenanceRequestList.Any()) {
-                return Result.Failure(new Error(ErrorCode.Conflict, $"Can not add new Maintenance Request. There are existing Maintenance Requests for time interval [{command.StartTime}, {command.EndTime})"));
+            if (overlappingRequests.Any()) {
+                return Result.Failure(new Error(ErrorCode.Conflict, $"The maintenance bay is already booked for part of the requested interval [{command.StartTime:O}, {command.EndTime:O})."));
             }
 
             var bay = await _unitOfWork.Bays.GetById(command.BayId, cancellationToken);

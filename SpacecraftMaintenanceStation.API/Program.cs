@@ -12,7 +12,8 @@ builder.Services.AddCors(options =>
                       policy =>
                       {
                           policy.WithOrigins("https://localhost:7273")
-                                .WithHeaders("Content-Type");
+                                .WithHeaders("Content-Type")
+                                .WithMethods("GET", "POST", "PUT"); ;
                       });
 });
 

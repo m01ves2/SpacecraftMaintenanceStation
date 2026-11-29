@@ -54,36 +54,17 @@
 </RadzenTemplateForm>
 @code {
     [Parameter]
-    public string SpaceCraftRegistrationNumber { get; set; }
-
-    [Parameter]
-    public string CustomerName { get; set; }
-
-    [Parameter]
-    public string ContactPhone { get; set; }
-
-    [Parameter]
     public DateTime Start { get; set; }
 
     [Parameter]
     public DateTime End { get; set; }
 
-    [Parameter]
-    public string ProblemDescription { get; set; }
-
-    [Parameter]
-    public string WorkDescription { get; set; }
-
     AddMaintenanceRequestModel model = new AddMaintenanceRequestModel();
 
     protected override void OnParametersSet()
     {
-        model.SpaceCraftRegistrationNumber = SpaceCraftRegistrationNumber;
-        model.CustomerName = CustomerName;
         model.LocalStartTime = Start;
         model.LocalEndTime = End;
-        model.ProblemDescription = ProblemDescription;
-        model.WorkDescription = WorkDescription;
     }
 
     void OnSubmit(AddMaintenanceRequestModel model)

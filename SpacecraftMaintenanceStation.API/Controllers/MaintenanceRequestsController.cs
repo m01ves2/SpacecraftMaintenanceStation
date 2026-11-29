@@ -5,6 +5,7 @@ using SpacecraftMaintenanceStation.Application.Common.Models;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.Add;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.DTO;
 using SpacecraftMaintenanceStation.Application.MaintenanceRequests.GetByBayId;
+using SpacecraftMaintenanceStation.Application.MaintenanceRequests.Update;
 
 namespace SpacecraftMaintenanceStation.API.Controllers
 {
@@ -14,12 +15,15 @@ namespace SpacecraftMaintenanceStation.API.Controllers
     {
         private readonly IQueryHandler<GetByBayIdQuery, Result<IReadOnlyList<MaintenanceRequestDTO>>> _getByBayIdQueryHandler;
         private readonly ICommandHandler<AddCommand, Result> _addCommandHandler;
+        private readonly ICommandHandler<UpdateCommand, Result> _updateCommandHandler;
 
         public MaintenanceRequestsController(IQueryHandler<GetByBayIdQuery, Result<IReadOnlyList<MaintenanceRequestDTO>>> getByBayIdQueryHandler,
-                                             ICommandHandler<AddCommand, Result> addCommandHandler)
+                                             ICommandHandler<AddCommand, Result> addCommandHandler,
+                                             ICommandHandler<UpdateCommand, Result> updateCommandHandler)
         {
             _getByBayIdQueryHandler = getByBayIdQueryHandler;
             _addCommandHandler = addCommandHandler;
+            _updateCommandHandler = updateCommandHandler;
         }
 
         [HttpGet]
@@ -47,5 +51,16 @@ namespace SpacecraftMaintenanceStation.API.Controllers
             return NoContent();
         }
 
+        [HttpPut]
+        public async Task<IActionResult> Update(UpdateCommand request, CancellationToken cancellationToken)
+        {
+            var result = await _updateCommandHandler.Handle(request, cancellationToken);
+
+            if (result.IsFailure) {
+                return this.ToActionResult(result.Error!);
+            }
+
+            return NoContent();
+        }
     }
 }

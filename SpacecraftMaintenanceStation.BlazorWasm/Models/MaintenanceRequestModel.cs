@@ -1,6 +1,8 @@
 ﻿namespace SpacecraftMaintenanceStation.BlazorWasm.Models
 {    
-    public sealed record MaintenanceRequestModel(int BayId,
+    public sealed record MaintenanceRequestModel(
+            int BayId,
+            int Id,
             string? SpaceCraftRegistrationNumber,
             string CustomerName,
             string ContactPhone,

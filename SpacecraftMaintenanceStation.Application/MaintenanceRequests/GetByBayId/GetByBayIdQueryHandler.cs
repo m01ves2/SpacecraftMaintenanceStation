@@ -24,6 +24,7 @@ namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.GetByBayI
 
             var resultData = maintenanceRequests.Select(x => 
                 new MaintenanceRequestDTO(x.BayId,
+                                          x.Id,
                                           x.SpaceCraftRegistrationNumber,
                                           x.CustomerName,
                                           x.ContactPhone,

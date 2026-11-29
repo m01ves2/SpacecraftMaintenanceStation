@@ -55,7 +55,6 @@
                                  SlotSelect=@OnSlotSelect
                                  AppointmentRender=@OnAppointmentRender
                                  AppointmentSelect=@OnAppointmentSelect
-                                 DaySelect="@OnDaySelect"
                                  AppointmentMove=@OnAppointmentMove
                                  AppointmentResize=@OnAppointmentResize>
 
@@ -137,10 +136,6 @@
 
     async Task OnSlotSelect(SchedulerSlotSelectEventArgs args)
     {
-        // Console.WriteLine($"{args.Start:O} → {args.End:O}");
-
-        // console.Log($"SlotSelect: Start={args.Start} End={args.End}");
-
         var data = await DialogService.OpenAsync<AddMaintenanceRequestPage>(
                 "Add maintenance request",
                   new Dictionary<string, object?>
@@ -154,6 +149,7 @@
 
             var newRequest = new MaintenanceRequestModel(
                                     (int)_selectedBayId!,
+                                    0,
                                     form.SpaceCraftRegistrationNumber,
                                     form.CustomerName,
                                     form.ContactPhone,
@@ -171,41 +167,52 @@
             // return await ReadErrorAsync(response);
 
             await LoadMaintenanceRequestsAsync();
-
-            // Either call the Reload method or reassign the Data property of the Scheduler
-            //await scheduler.Reload();
         }
     }
 
-    // async Task SaveMaintenanceRequestAsync(AddMaintenanceRequestModel form)
-    // {
-    //     var url = $"api/maintenanceRequests?bayId={_selectedBayId}" +
-    //       $"&startTime={timeNow.AddDays(-6):O}&endTime={timeNow.AddDays(1):O}";
-
-    //     _requests = await Http.GetFromJsonAsync<MaintenanceRequestModel[]>(url) ?? [];
-    // }
-
     async Task OnAppointmentSelect(SchedulerAppointmentSelectEventArgs<MaintenanceRequestModel> args)
     {
-        // console.Log($"AppointmentSelect: Appointment={args.Data.Text}");
+        var request = args.Data;
 
-        // var copy = new Appointment
-        // {
-        //     Start = args.Data.Start,
-        //     End = args.Data.End,
-        //     Text = args.Data.Text
-        // };
+        var copy = new EditMaintenanceRequestModel
+        {
+            BayId = request.BayId,
+            Id = request.Id,
+            SpaceCraftRegistrationNumber = request.SpaceCraftRegistrationNumber,
+            CustomerName = request.CustomerName,
+            ContactPhone = request.ContactPhone,
+            LocalStartTime = request.LocalStartTime,
+            LocalEndTime = request.LocalEndTime,
+            ProblemDescription = request.ProblemDescription,
+            WorkDescription = request.WorkDescription
+        };
 
-        // var data = await DialogService.OpenAsync<EditAppointmentPage>("Edit Appointment", new Dictionary<string, object> { { "Appointment", copy } });
+        var data = await DialogService.OpenAsync<EditMaintenanceRequestPage>(
+            "Edit maintenance request",
+            new Dictionary<string, object?>
+            {
+                [nameof(EditMaintenanceRequestPage.Model)] = copy
+            });
 
-        // if (data != null) {
-        //     Update the appointment
-        //     args.Data.Start = data.Start;
-        //     args.Data.End = data.End;
-        //     args.Data.Text = data.Text;
-        // }
+        if (data is EditMaintenanceRequestModel form) {
 
-        // await scheduler.Reload();
+            var newRequest = new MaintenanceRequestModel(
+                                    form.BayId,
+                                    form.Id,
+                                    form.SpaceCraftRegistrationNumber,
+                                    form.CustomerName,
+                                    form.ContactPhone,
+                                    form.LocalStartTime.ToUniversalTime(),
+                                    form.LocalEndTime.ToUniversalTime(),
+                                    form.ProblemDescription,
+                                    form.WorkDescription);
+
+
+            var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", newRequest);
+
+            await LoadMaintenanceRequestsAsync();
+            // await scheduler.Reload();
+        }
     }
 
     void OnAppointmentRender(SchedulerAppointmentRenderEventArgs<MaintenanceRequestModel> args)
@@ -215,42 +222,50 @@
         // if (args.Data.Text == "Birthday") {
         //     args.Attributes["style"] = "background: red";
         // }
+
+        //TODO добавить Status, раскрашивать ячейку по статусу.
     }
 
-    void OnDaySelect(SchedulerDaySelectEventArgs args)
-    {
-        // console.Log($"DaySelect: Day={args.Day} AppointmentCount={args.Appointments.Count()}");
-    }
 
     async Task OnAppointmentMove(SchedulerAppointmentMoveEventArgs args)
     {
-        // var draggedAppointment = appointments.FirstOrDefault(x => x == args.Appointment.Data);
+        if (args.Appointment.Data is not MaintenanceRequestModel request)
+            return;
 
-        // if (draggedAppointment != null) {
-        //     var duration = draggedAppointment.End - draggedAppointment.Start;
+        var startUtc = request.StartTime.Add(args.TimeSpan).ToUniversalTime();
+        var endUtc = request.EndTime.Add(args.TimeSpan).ToUniversalTime();
 
-        //     if (args.SlotDate.TimeOfDay == TimeSpan.Zero) {
-        //         draggedAppointment.Start = args.SlotDate.Date.Add(draggedAppointment.Start.TimeOfDay);
-        //     }
-        //     else {
-        //         draggedAppointment.Start = args.SlotDate;
-        //     }
+        var resized = request with { StartTime = startUtc, EndTime = endUtc };
 
-        //     draggedAppointment.End = draggedAppointment.Start.Add(duration);
+        var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", resized);
 
-        //     await scheduler.Reload();
-        // }
+        await LoadMaintenanceRequestsAsync();
     }
 
     async Task OnAppointmentResize(SchedulerAppointmentResizeEventArgs args)
     {
-        // var resizedAppointment = appointments.FirstOrDefault(x => x == args.Appointment.Data);
+        if (args.Appointment.Data is not MaintenanceRequestModel request)
+            return;
+
+        var startUtc = args.Start.ToUniversalTime();
+        var endUtc = args.End.ToUniversalTime();
+
+        var moved = request with { StartTime = startUtc, EndTime = endUtc };
+
+        var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", moved);
+
+        await LoadMaintenanceRequestsAsync();
+
+
+        // var resizedAppointment = _requests.FirstOrDefault(x => x == args.Appointment.Data);
 
         // if (resizedAppointment != null) {
-        //     resizedAppointment.Start = args.Start;
-        //     resizedAppointment.End = args.End;
+        //     resizedAppointment.StartTime = args.Start;
+        //     resizedAppointment.EndTime = args.End;
 
-        //     console.Log($"AppointmentResize: Appointment={resizedAppointment.Text} Start={args.Start} End={args.End}");
+        //     var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", resizedAppointment);
+
+        //     await LoadMaintenanceRequestsAsync();
 
         //     await scheduler.Reload();
         // }

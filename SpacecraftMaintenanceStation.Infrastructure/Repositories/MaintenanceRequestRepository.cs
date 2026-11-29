@@ -26,5 +26,10 @@ namespace SpacecraftMaintenanceStation.Infrastructure.Repositories
                                     .Where(b => b.BayId == bayId && !(b.StartTime >= to || b.EndTime <= from))
                                     .ToListAsync(cancellationToken);
         }
+
+        public async Task<MaintenanceRequest?> GetByIdAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _context.MaintenanceRequests.FirstOrDefaultAsync(m => m.Id == id);
+        }
     }
 }
