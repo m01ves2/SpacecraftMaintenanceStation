@@ -9,6 +9,5 @@
         public DateTime LocalStartTime { get; set; }
         public DateTime LocalEndTime { get; set; }
         public string ProblemDescription { get; set; } = string.Empty;
-        public string WorkDescription { get; set; } = string.Empty;
     }
 }

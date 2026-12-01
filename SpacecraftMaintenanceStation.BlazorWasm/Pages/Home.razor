@@ -1,8 +1,12 @@
 ﻿@page "/"
+@using System.Text.Json
 @using SpacecraftMaintenanceStation.BlazorWasm.Models
 
 @inject HttpClient Http
 @inject DialogService DialogService
+
+
+<ErrorToast Message="@ErrorMessage" OnDismiss="ClearError" />
 
 <PageTitle>Spacecraft Maintenance Station</PageTitle>
 
@@ -32,13 +36,13 @@
 
             <section>
 
-                <ul class="request-list">
+                @*   <ul class="request-list">
                     @foreach (var request in _requests) {
                         <li>
                             <a href="@($"/maintenanceRequests?bayId={request.BayId}")">@request.CustomerName - @request.ContactPhone - @request.LocalStartTime - @request.LocalEndTime</a>
                         </li>
                     }
-                </ul>
+                </ul> *@
 
                 <RadzenScheduler @ref=@scheduler
                                  AllowDateSelection="true"
@@ -49,7 +53,8 @@
                                  EndProperty="@nameof(MaintenanceRequestModel.LocalEndTime)"
                                  ShowHeader=@showHeader
                                  TextProperty="@nameof(MaintenanceRequestModel.CalendarText)"
-                                 
+                                 @key="_schedulerKey"
+                                 Date="@_schedulerDate"
                                  LoadData=@OnLoadData
                                  SlotRender=@OnSlotRender
                                  SlotSelect=@OnSlotSelect
@@ -73,6 +78,9 @@
     bool showHeader = true;
 
     private bool _isLoading = true;
+    protected string? ErrorMessage { get; private set; }
+    private int _schedulerKey;
+    private DateTime _schedulerDate = DateTime.Today;
 
     private BayModel[] _bays = [];
     private int? _selectedBayId = null;
@@ -83,7 +91,22 @@
 
     private async Task LoadBaysAsync()
     {
-        _bays = await Http.GetFromJsonAsync<BayModel[]>($"api/bays") ?? [];
+        var url = $"api/bays";
+
+        HttpResponseMessage response;
+        try {
+            response = await Http.GetAsync(url);
+        }
+        catch (HttpRequestException) {
+            ErrorMessage = "Couldn't reach the server. Please try again later.";
+            return;
+        }
+
+        if (response.IsSuccessStatusCode) {
+            _bays = await response.Content.ReadFromJsonAsync<BayModel[]>() ?? [];
+        }
+        else
+            await ReadErrorAsync(response);
     }
 
     private async Task LoadMaintenanceRequestsAsync()
@@ -93,11 +116,24 @@
 
         var startUtc = _start.ToUniversalTime();
         var endUtc = _end.ToUniversalTime();
-        // var timeNow = DateTime.UtcNow;
-        var url = $"api/maintenanceRequests?bayId={_selectedBayId}" +
-                  $"&startTime={startUtc:O}&endTime={endUtc:O}";
 
-        _requests = await Http.GetFromJsonAsync<MaintenanceRequestModel[]>(url) ?? [];
+        var url = $"api/maintenanceRequests?bayId={_selectedBayId}&startTime={startUtc:O}&endTime={endUtc:O}";
+
+        HttpResponseMessage response;
+        try {
+            response = await Http.GetAsync(url);
+        }
+        catch (HttpRequestException) {
+            ErrorMessage = "Couldn't reach the server. Please try again later.";
+            return;
+        }
+
+        if (response.IsSuccessStatusCode) {
+            _requests = await response.Content.ReadFromJsonAsync<MaintenanceRequestModel[]>() ?? [];
+        }
+        else
+            await ReadErrorAsync(response);
+
     }
 
     protected override async Task OnInitializedAsync()
@@ -156,17 +192,24 @@
                                     form.LocalStartTime.ToUniversalTime(),
                                     form.LocalEndTime.ToUniversalTime(),
                                     form.ProblemDescription,
-                                    form.WorkDescription);
+                                    string.Empty);
 
-            var response = await Http.PostAsJsonAsync($"api/maintenanceRequests", newRequest);
+            var url = $"api/maintenanceRequests";
+            HttpResponseMessage response;
+            try {
+                response = await Http.PostAsJsonAsync(url, newRequest);
+            }
+            catch (HttpRequestException) {
+                ErrorMessage = "Couldn't reach the server. Please try again later.";
+                RecreateScheduler();
+                return;
+            }
 
-            //TODO errors
-            // if (response.IsSuccessStatusCode)
-            //     return null;
+            if (!response.IsSuccessStatusCode) {
+                await ReadErrorAsync(response);
+            }
 
-            // return await ReadErrorAsync(response);
-
-            await LoadMaintenanceRequestsAsync();
+            await scheduler.Reload();
         }
     }
 
@@ -184,7 +227,6 @@
             LocalStartTime = request.LocalStartTime,
             LocalEndTime = request.LocalEndTime,
             ProblemDescription = request.ProblemDescription,
-            WorkDescription = request.WorkDescription
         };
 
         var data = await DialogService.OpenAsync<EditMaintenanceRequestPage>(
@@ -205,13 +247,26 @@
                                     form.LocalStartTime.ToUniversalTime(),
                                     form.LocalEndTime.ToUniversalTime(),
                                     form.ProblemDescription,
-                                    form.WorkDescription);
+                                    string.Empty);
 
 
-            var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", newRequest);
+            var url = $"api/maintenanceRequests";
 
-            await LoadMaintenanceRequestsAsync();
-            // await scheduler.Reload();
+            HttpResponseMessage response;
+            try {
+                response = await Http.PutAsJsonAsync(url, newRequest);
+            }
+            catch (HttpRequestException) {
+                ErrorMessage = "Couldn't reach the server. Please try again later.";
+                RecreateScheduler();
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode) {
+                await ReadErrorAsync(response);
+            }
+
+            await scheduler.Reload();
         }
     }
 
@@ -239,7 +294,13 @@
 
         var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", resized);
 
-        await LoadMaintenanceRequestsAsync();
+        if (!response.IsSuccessStatusCode) {
+            await ReadErrorAsync(response);
+            RecreateScheduler();
+            return;
+        }
+
+        await scheduler.Reload();
     }
 
     async Task OnAppointmentResize(SchedulerAppointmentResizeEventArgs args)
@@ -252,22 +313,46 @@
 
         var moved = request with { StartTime = startUtc, EndTime = endUtc };
 
-        var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", moved);
+        HttpResponseMessage response;
+        try {
+            response = await Http.PutAsJsonAsync($"api/maintenanceRequests", moved);
+        }
+        catch (HttpRequestException) {
+            ErrorMessage = "Couldn't reach the server. Please try again later.";
+            RecreateScheduler();
+            return;
+        }
 
-        await LoadMaintenanceRequestsAsync();
+        if (!response.IsSuccessStatusCode) {
+            await ReadErrorAsync(response);
+            RecreateScheduler();
+            return;
+        }
 
-
-        // var resizedAppointment = _requests.FirstOrDefault(x => x == args.Appointment.Data);
-
-        // if (resizedAppointment != null) {
-        //     resizedAppointment.StartTime = args.Start;
-        //     resizedAppointment.EndTime = args.End;
-
-        //     var response = await Http.PutAsJsonAsync($"api/maintenanceRequests", resizedAppointment);
-
-        //     await LoadMaintenanceRequestsAsync();
-
-        //     await scheduler.Reload();
-        // }
+        await scheduler.Reload();
     }
+
+    private protected async Task ReadErrorAsync(HttpResponseMessage response)
+    {
+        try {
+            var error = await response.Content.ReadFromJsonAsync<ApiErrorResponseModel>();
+
+            if (!string.IsNullOrWhiteSpace(error?.Message)) {
+                ErrorMessage = error.Message;
+                return;
+            }
+        }
+        catch (JsonException) {
+        }
+
+        ErrorMessage = $"Request failed with status code {(int)response.StatusCode} ({response.StatusCode}).";
+    }
+
+    private void RecreateScheduler()
+    {
+        _schedulerKey++;
+        _schedulerDate = scheduler.CurrentDate;
+    }
+
+    private void ClearError() => ErrorMessage = null;
 }

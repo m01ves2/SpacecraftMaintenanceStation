@@ -40,12 +40,6 @@
             @* <RadzenRequiredValidator Component="ProblemDescription" Text="Problem description is required" /> *@
         </RadzenStack>
 
-        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap">
-            <RadzenLabel Text="Work Description" Style="width: 4rem;" />
-            <RadzenTextBox Name="WorkDescription" @bind-Value="@model.WorkDescription" Style="width: 12rem;" />
-            @* <RadzenRequiredValidator Component="WorkDescription" Text="Work description is required" /> *@
-        </RadzenStack>
-
         <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
             <RadzenButton ButtonType="ButtonType.Submit" Text="Save" />
         </RadzenStack>
