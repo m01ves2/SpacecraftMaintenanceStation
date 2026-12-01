@@ -1,4 +1,6 @@
-﻿namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.DTO
+﻿using SpacecraftMaintenanceStation.Domain.Entities;
+
+namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.DTO
 {
     public sealed record MaintenanceRequestDTO(
             int BayId,
@@ -9,5 +11,6 @@
             DateTimeOffset StartTime,
             DateTimeOffset EndTime,
             string ProblemDescription,
-            string WorkDescription);
+            string WorkDescription,
+            MaintenanceStatus Status);
 }

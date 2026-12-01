@@ -31,7 +31,8 @@ namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.GetByBayI
                                           x.StartTime,
                                           x.EndTime,
                                           x.ProblemDescription,
-                                          x.WorkDescription)
+                                          x.WorkDescription,
+                                          x.Status)
                 ).ToList();
 
             return Result<IReadOnlyList<MaintenanceRequestDTO>>.Success(resultData);

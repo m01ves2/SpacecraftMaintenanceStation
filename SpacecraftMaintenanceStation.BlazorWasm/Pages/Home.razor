@@ -5,7 +5,6 @@
 @inject HttpClient Http
 @inject DialogService DialogService
 
-
 <ErrorToast Message="@ErrorMessage" OnDismiss="ClearError" />
 
 <PageTitle>Spacecraft Maintenance Station</PageTitle>
@@ -28,21 +27,7 @@
         </section>
 
         @if (_selectedBayId != null) {
-            @if (_bays.FirstOrDefault(bay => bay.Id == _selectedBayId) is { } selectedBay) {
-                <header class="bay-header">
-                    <p>Bay <strong>@selectedBay.Name</strong></p>
-                </header>
-            }
-
             <section>
-
-                @*   <ul class="request-list">
-                    @foreach (var request in _requests) {
-                        <li>
-                            <a href="@($"/maintenanceRequests?bayId={request.BayId}")">@request.CustomerName - @request.ContactPhone - @request.LocalStartTime - @request.LocalEndTime</a>
-                        </li>
-                    }
-                </ul> *@
 
                 <RadzenScheduler @ref=@scheduler
                                  AllowDateSelection="true"
@@ -192,7 +177,8 @@
                                     form.LocalStartTime.ToUniversalTime(),
                                     form.LocalEndTime.ToUniversalTime(),
                                     form.ProblemDescription,
-                                    string.Empty);
+                                    string.Empty,
+                                    MaintenanceStatus.Pending);
 
             var url = $"api/maintenanceRequests";
             HttpResponseMessage response;
@@ -247,7 +233,8 @@
                                     form.LocalStartTime.ToUniversalTime(),
                                     form.LocalEndTime.ToUniversalTime(),
                                     form.ProblemDescription,
-                                    string.Empty);
+                                    string.Empty,
+                                    MaintenanceStatus.Pending);
 
 
             var url = $"api/maintenanceRequests";
@@ -273,12 +260,22 @@
     void OnAppointmentRender(SchedulerAppointmentRenderEventArgs<MaintenanceRequestModel> args)
     {
         // Never call StateHasChanged in AppointmentRender - would lead to infinite loop
-
-        // if (args.Data.Text == "Birthday") {
-        //     args.Attributes["style"] = "background: red";
-        // }
-
-        //TODO добавить Status, раскрашивать ячейку по статусу.
+        switch (args.Data.Status) {
+            case MaintenanceStatus.Pending: 
+                args.Attributes["style"] = "background: lightblue";
+                break;
+            case MaintenanceStatus.InProgress:
+                args.Attributes["style"] = "background: orange";
+                break;
+            case MaintenanceStatus.Finished:
+                args.Attributes["style"] = "background: green";
+                break;
+            case MaintenanceStatus.Cancelled:
+                args.Attributes["style"] = "background: red";
+                break;
+            default:
+                break;
+        }
     }
 
 

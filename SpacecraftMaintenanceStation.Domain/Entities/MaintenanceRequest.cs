@@ -2,13 +2,6 @@
 
 namespace SpacecraftMaintenanceStation.Domain.Entities
 {
-    public enum MaintenanceStatus
-    {
-        Pending,
-        InProgress,
-        Finished,
-        Cancelled
-    }
     public class MaintenanceRequest
     {
         public const int MaxCustomerNameLength = 150;
