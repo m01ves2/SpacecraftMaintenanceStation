@@ -45,6 +45,9 @@ using (var scope = app.Services.CreateScope()) {
     await db.Database.MigrateAsync();
 
     await DbInitializer.InitializeAsync(db);
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DemoData:ResetOnStartup")) {
+        await DbInitializer.ResetDemoRequestsAsync(db);
+    }
 }
 
 app.UseHttpsRedirection();

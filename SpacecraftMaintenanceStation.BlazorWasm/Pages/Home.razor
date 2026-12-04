@@ -261,7 +261,7 @@
         // Never call StateHasChanged in AppointmentRender - would lead to infinite loop
         switch (args.Data.Status) {
             case MaintenanceStatus.Pending:
-                args.Attributes["style"] = "background: lightblue";
+                args.Attributes["style"] = "background: blue";
                 break;
             case MaintenanceStatus.InProgress:
                 args.Attributes["style"] = "background: orange";
