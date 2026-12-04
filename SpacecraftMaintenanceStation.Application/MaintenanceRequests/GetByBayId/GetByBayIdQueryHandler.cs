@@ -24,13 +24,15 @@ namespace SpacecraftMaintenanceStation.Application.MaintenanceRequests.GetByBayI
 
             var resultData = maintenanceRequests.Select(x => 
                 new MaintenanceRequestDTO(x.BayId,
+                                          x.Id,
                                           x.SpaceCraftRegistrationNumber,
                                           x.CustomerName,
                                           x.ContactPhone,
                                           x.StartTime,
                                           x.EndTime,
                                           x.ProblemDescription,
-                                          x.WorkDescription)
+                                          x.WorkDescription,
+                                          x.Status)
                 ).ToList();
 
             return Result<IReadOnlyList<MaintenanceRequestDTO>>.Success(resultData);

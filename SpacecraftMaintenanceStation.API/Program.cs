@@ -5,6 +5,18 @@ using SpacecraftMaintenanceStation.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+                      policy =>
+                      {
+                          policy.WithOrigins("https://localhost:7273")
+                                .WithHeaders("Content-Type")
+                                .WithMethods("GET", "POST", "PUT"); ;
+                      });
+});
+
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -33,9 +45,14 @@ using (var scope = app.Services.CreateScope()) {
     await db.Database.MigrateAsync();
 
     await DbInitializer.InitializeAsync(db);
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DemoData:ResetOnStartup")) {
+        await DbInitializer.ResetDemoRequestsAsync(db);
+    }
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(MyAllowSpecificOrigins);
 
 app.UseAuthorization();
 

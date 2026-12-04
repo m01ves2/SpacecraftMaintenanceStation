@@ -17,25 +17,41 @@ namespace SpacecraftMaintenanceStation.Infrastructure.Persistence
                 await context.SaveChangesAsync();
             }
 
-            if (!await context.MaintenanceRequests.AnyAsync()) {
+            //if (!await context.MaintenanceRequests.AnyAsync()) {
 
-                var bays = await context.Bays
-                                    .OrderBy(c => c.Id)
-                                    .ToListAsync();
+            //    await ResetDemoRequestsAsync(context);
+            //}
+        }
 
-                var timeNow = DateTimeOffset.UtcNow;
+        public static async Task ResetDemoRequestsAsync(StationDbContext context)
+        {
+            var bays = await context.Bays
+                               .OrderBy(c => c.Id)
+                               .ToListAsync();
 
-                var maintenanceRequests = new[]
-                {
-                    new MaintenanceRequest(bays[0], "RN-123", "Davy", "123-45-67", timeNow.AddDays(1), timeNow.AddDays(1).AddHours(2), "some noice in muffler"),
-                    new MaintenanceRequest(bays[1], "RN-235", "Bob Marley", "347-45-11", timeNow.AddDays(2), timeNow.AddDays(2).AddHours(6), "check engine error"),
-                    new MaintenanceRequest(bays[1], "RN-350", "Fred", "148-00-02", timeNow.AddDays(1), timeNow.AddDays(1).AddHours(10), "brakes maintenance need"),
-                    new MaintenanceRequest(bays[2], "RN-003", "Sindy", "3-45-71", timeNow.AddDays(4), timeNow.AddDays(4).AddHours(2), "forsage system unavailable"),
-                };
 
-                await context.MaintenanceRequests.AddRangeAsync(maintenanceRequests);
-                await context.SaveChangesAsync();
-            }
+            var oldMaintenanceRequests = await context.MaintenanceRequests.ToListAsync();
+            context.MaintenanceRequests.RemoveRange(oldMaintenanceRequests);
+
+            var timeNow = DateTimeOffset.UtcNow;
+
+            var mr1 = new MaintenanceRequest(bays[0], "RN-123", "Davy", "123-45-67", timeNow.AddDays(-3), timeNow.AddDays(-3).AddHours(2), "some noice in muffler");
+            mr1.ChangeStatus(MaintenanceStatus.Cancelled);
+
+            var mr2 = new MaintenanceRequest(bays[0], "RN-235", "Bob Marley", "347-45-11", timeNow.AddDays(-1), timeNow.AddDays(-1).AddHours(6), "check engine error");
+            mr2.ChangeStatus(MaintenanceStatus.InProgress);
+            mr2.ChangeStatus(MaintenanceStatus.Finished);
+
+            var mr3 = new MaintenanceRequest(bays[0], "RN-350", "Fred", "148-00-02", timeNow.AddHours(-1), timeNow.AddHours(10), "brakes maintenance need");
+            mr3.ChangeStatus(MaintenanceStatus.InProgress);
+
+            var mr4 = new MaintenanceRequest(bays[0], "RN-003", "Sindy", "3-45-71", timeNow.AddDays(1), timeNow.AddDays(1).AddHours(2), "forsage system unavailable");
+
+
+            var maintenanceRequests = new[] { mr1, mr2, mr3, mr4 };
+
+            await context.MaintenanceRequests.AddRangeAsync(maintenanceRequests);
+            await context.SaveChangesAsync();
         }
     }
 }
