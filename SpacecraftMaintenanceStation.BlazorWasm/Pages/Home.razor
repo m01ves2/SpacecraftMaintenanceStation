@@ -9,54 +9,53 @@
 
 <PageTitle>Spacecraft Maintenance Station</PageTitle>
 
-<main class="chat-page lobby-page">
-    <h1>Week Schedule:</h1>
+<header class="d-flex flex-column gap-4 flex-md-row justify-content-md-between align-items-md-center mb-3">
+    <h1 class="h4 mb-0">Week Schedule:</h1>
+    <div class="d-flex align-items-center gap-2">
+        @if (_isLoading) {
+            <p>Checking bays schedules...</p>
+        }
+        else {
+            <label for="bay-select" class="text-nowrap">Choose a bay:</label>
 
-    @if (_isLoading) {
-        <p>Checking bays schedules...</p>
-    }
-    else {
-        <section>
-            <label for="bay-select">Choose a bay:</label>
-
-            <select @bind="_selectedBayId" @bind:after="LoadMaintenanceRequestsAsync">
+            <select id="bay-select" @bind="_selectedBayId" @bind:after="LoadMaintenanceRequestsAsync" class="form-select form-select-sm w-auto">
                 @foreach (var bay in _bays) {
                     <option value="@bay.Id">@bay.Name</option>
                 }
             </select>
-        </section>
-
-        @if (_selectedBayId != null) {
-            <section>
-
-                <RadzenScheduler @ref=@scheduler
-                                 AllowDateSelection="true"
-                                 style="height: 768px;"
-                                 TItem="MaintenanceRequestModel"
-                                 Data=@_requests
-                                 StartProperty="@nameof(MaintenanceRequestModel.LocalStartTime)"
-                                 EndProperty="@nameof(MaintenanceRequestModel.LocalEndTime)"
-                                 ShowHeader=@showHeader
-                                 TextProperty="@nameof(MaintenanceRequestModel.CalendarText)"
-                                 @key="_schedulerKey"
-                                 Date="@_schedulerDate"
-                                 LoadData=@OnLoadData
-                                 SlotRender=@OnSlotRender
-                                 SlotSelect=@OnSlotSelect
-                                 AppointmentRender=@OnAppointmentRender
-                                 AppointmentSelect=@OnAppointmentSelect
-                                 AppointmentMove=@OnAppointmentMove
-                                 AppointmentResize=@OnAppointmentResize>
-
-                    <RadzenWeekView StartTime="@TimeSpan.Zero"
-                                    EndTime="@TimeSpan.FromHours(24)" MinutesPerSlot="60" />
-                </RadzenScheduler>
-
-                
-            </section>
         }
+    </div>
+</header>
+
+
+<section>
+    @if (_selectedBayId != null) {
+       
+        <RadzenScheduler @ref=@scheduler
+                         AllowDateSelection="true"
+                         style="height: 670px;"
+                         TItem="MaintenanceRequestModel"
+                         Data=@_requests
+                         StartProperty="@nameof(MaintenanceRequestModel.LocalStartTime)"
+                         EndProperty="@nameof(MaintenanceRequestModel.LocalEndTime)"
+                         ShowHeader=@showHeader
+                         TextProperty="@nameof(MaintenanceRequestModel.CalendarText)"
+                         @key="_schedulerKey"
+                         Date="@_schedulerDate"
+                         LoadData=@OnLoadData
+                         SlotRender=@OnSlotRender
+                         SlotSelect=@OnSlotSelect
+                         AppointmentRender=@OnAppointmentRender
+                         AppointmentSelect=@OnAppointmentSelect
+                         AppointmentMove=@OnAppointmentMove
+                         AppointmentResize=@OnAppointmentResize>
+
+            <RadzenWeekView StartTime="@TimeSpan.Zero"
+                            EndTime="@TimeSpan.FromHours(24)" MinutesPerSlot="60" />
+        </RadzenScheduler>
     }
-</main>
+</section>
+
 
 @code {
     RadzenScheduler<MaintenanceRequestModel> scheduler;
@@ -261,7 +260,7 @@
     {
         // Never call StateHasChanged in AppointmentRender - would lead to infinite loop
         switch (args.Data.Status) {
-            case MaintenanceStatus.Pending: 
+            case MaintenanceStatus.Pending:
                 args.Attributes["style"] = "background: lightblue";
                 break;
             case MaintenanceStatus.InProgress:
