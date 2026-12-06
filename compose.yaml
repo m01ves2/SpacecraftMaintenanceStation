@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: spacecraft_maintenance
+      POSTGRES_USER: spacecraft
+      POSTGRES_PASSWORD: spacecraft_local_dev
+    volumes:
+      - spacecraft-pgdata:/var/lib/postgresql/data
+
+volumes:
+  spacecraft-pgdata:
+    external: true
