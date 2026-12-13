@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+    <File Path="README-docker.md" />
+  </Folder>
   <Project Path="SpacecraftMaintenanceStation.API/SpacecraftMaintenanceStation.API.csproj" Id="fb9e4457-e7ca-4bf1-a68a-ab0c690fc253" />
   <Project Path="SpacecraftMaintenanceStation.Application/SpacecraftMaintenanceStation.Application.csproj" Id="728bd91f-2055-431f-b1ce-0be59144b1bd" />
   <Project Path="SpacecraftMaintenanceStation.BlazorWasm/SpacecraftMaintenanceStation.BlazorWasm.csproj" Id="e8376385-62fb-4499-84d4-ec0861bc9239" />
